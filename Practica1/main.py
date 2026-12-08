@@ -1,40 +1,82 @@
-print("Sistema de analisis academico - LFP")
-opcion=1
-while opcion !=6:
-    print("1. Cargar archivo de estudiantes")
-    print("2. Generar Reporte: Estadisticas por Cursos")
-    print("3. Generar Reporte: Rendimiento por Estudiantes")
-    print("4. Generar Reporte: Top 10 cursos con mayor cantidad de estudiantes")
-    print("5. Generar Reporte: Cursos con Mayor Reprobación ")
-    print("6. salir")
-    print("seleccione una de las opciones: ")
-    opcion=int (input())
-##es como el menu en ves de switch de cs
-    match opcion:
-        case 1:
-            print("-----------CARGA DE ARCHIVOS------------")
-            ##codigo codigo y luego pedirle que cargue el archivo de cursos
-            print("cargar archivo de cursos")
-            ##codigo codigo codigo y luego pedirle que carge archivo de notas
-            print("cargar archivo de notas")
-            ##codigo codigo codigo y luego mandamos un mensaje de que todas las cargas fueron exitosas
-            print("ARCHIVOS CARGADOS EXITOSAMENTE!!")
-            ##para que el usuario pueda ingresar: su nombre o cadena de texto
-            nombre=input()
-        case 2:
-            print("--------ESTADISTICA DE CURSOS---------")
-            ##para que el usuario pueda ingresar su edad
-            edad=int(input())
-        case 3:
-            print("------RENDIMIENTOS DE ESTUDIANTES-----")
-        case 4:
-            print("TOP 10 DE CURSOS CON MAYOR CANTIDAD DE ESTUDIANTES")
-            ##
-        case 5:
-            print("------CURSO CON MAYOR REPROBACION------")
-            ##
-        case 6:
-            print("gracias por usar el programa, saliedo...")
+# Importamos la clase SistemaAcademico desde nuestro archivo sistema_academico.py
+from sistema_academico import SistemaAcademico
 
-        case _:
-            print("opcion incorrecta")
+
+def main():
+    print("Sistema de analisis academico - LFP")
+
+    # Instanciamos (creamos) el objeto de nuestra clase llamando a su constructor __init__
+    sistema = SistemaAcademico()
+
+    # Variable de control para el ciclo del menú
+    opcion = 0
+
+    # Mientras no elija 6 (salir), el menú se sigue mostrando
+    while opcion != 6:
+        print("\n--- MENU PRINCIPAL ---")
+        print("1. Cargar archivos (estudiantes, cursos y notas)")
+        print("2. Generar Reporte: Estadisticas por Cursos")
+        print("3. Generar Reporte: Rendimiento por Estudiantes")
+        print("4. Generar Reporte: Top 10 cursos con mayor cantidad de estudiantes")
+        print("5. Generar Reporte: Cursos con Mayor Reprobacion")
+        print("6. Salir")
+
+        # Pedimos opción al usuario
+        opcion = int(input("Seleccione una de las opciones: "))
+
+        # Estructura match (switch) para elegir qué bloque ejecutar
+        match opcion:
+            case 1:
+                print("-----------CARGA DE ARCHIVOS-----------")
+
+                # Pedimos primero la ruta de estudiantes y llamamos al método del objeto
+                ruta_estudiantes = input("Ingrese ruta del archivo de estudiantes: ").strip()
+                sistema.cargar_estudiantes(ruta_estudiantes)
+
+                # Luego pedimos la ruta de cursos y llamamos al siguiente método
+                ruta_cursos = input("Ingrese ruta del archivo de cursos: ").strip()
+                sistema.cargar_cursos(ruta_cursos)
+
+                # Luego pedimos la ruta de notas y llamamos al tercer método
+                ruta_notas= input("Ingrese ruta del archivo de notas: ").strip()
+                sistema.cargar_notas(ruta_notas)
+
+                # Mensaje final cuando terminan los tres pasos de carga
+                print("ARCHIVOS CARGADOS EXITOSAMENTE!!")
+                # 'len()' cuenta cuántos elementos tiene cada lista dentro del objeto 'sistema'
+                # La 'f' antes de las comillas permite insertar variables o funciones entre llaves {}
+                print(
+                    f"Registros cargados -> "
+                    f"Estudiantes: {len(sistema.estudiantes)} | "
+                    f"Cursos: {len(sistema.cursos)} | "
+                    f"Notas: {len(sistema.notas)}"
+                    )
+
+            case 2:
+                # Por mientras lo dejamos marcado para el Nivel 2 / Nivel 3
+                print("---------ESTADISTICA DE CURSOS---------")
+                print("[Pendiente de implementar]")
+
+            case 3:
+                print("-------RENDIMIENTOS DE ESTUDIANTES-----")
+                print("[Pendiente de implementar]")
+
+            case 4:
+                print("TOP 10 DE CURSOS CON MAYOR CANTIDAD DE ESTUDIANTES")
+                print("[Pendiente de implementar]")
+
+            case 5:
+                print("------CURSO CON MAYOR REPROBACION------")
+                print("[Pendiente de implementar]")
+
+            case 6:
+                print("Gracias por usar el programa, saliendo...")
+
+            case _:
+                # Si escribe un número que no está en los case anteriores
+                print("Opcion incorrecta")
+
+
+# Punto de entrada: ejecuta main() cuando corremos main.py
+if __name__ == "__main__":
+    main()
