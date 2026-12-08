@@ -1,6 +1,7 @@
 # Importamos la clase SistemaAcademico desde nuestro archivo sistema_academico.py
 from sistema_academico import SistemaAcademico
-
+#importamos la clase analizadorAcademico
+from analizador import AnalizadorAcademico
 
 def main():
     print("Sistema de analisis academico - LFP")
@@ -24,13 +25,26 @@ def main():
         # Pedimos opción al usuario
         opcion = int(input("Seleccione una de las opciones: "))
 
+# Creamos el analizador con los datos actuales de 'sistema'
+        analizador = AnalizadorAcademico(
+            sistema.estudiantes,
+            sistema.cursos,
+            sistema.notas
+        )
+
         # Estructura match (switch) para elegir qué bloque ejecutar
         match opcion:
             case 1:
                 print("-----------CARGA DE ARCHIVOS-----------")
 
                 # Pedimos primero la ruta de estudiantes y llamamos al método del objeto
-                ruta_estudiantes = input("Ingrese ruta del archivo de estudiantes: ").strip()
+                ruta_estudiantes = (input("Ingrese ruta del archivo de estudiantes: ")
+                .strip()
+                .lstrip("&")          # quita '&' si está al inicio
+                .strip()             # quita espacios que quedaron tras quitar '&'
+                .strip("'")          # quita comillas simples al inicio y final
+                .strip('"')          # quita comillas dobles al inicio y final
+                )
                 sistema.cargar_estudiantes(ruta_estudiantes)
 
                 # Luego pedimos la ruta de cursos y llamamos al siguiente método
@@ -55,19 +69,28 @@ def main():
             case 2:
                 # Por mientras lo dejamos marcado para el Nivel 2 / Nivel 3
                 print("---------ESTADISTICA DE CURSOS---------")
-                print("[Pendiente de implementar]")
+                datos=analizador.obtener_estadisticas_cursos()
+                #????????????????????
+                for fila in datos:
+                 print(fila)
 
             case 3:
                 print("-------RENDIMIENTOS DE ESTUDIANTES-----")
-                print("[Pendiente de implementar]")
+                datos = analizador.obtener_rendimiento_estudiantes()
+                for fila in datos:
+                    print(fila)
 
             case 4:
                 print("TOP 10 DE CURSOS CON MAYOR CANTIDAD DE ESTUDIANTES")
-                print("[Pendiente de implementar]")
+                datos = analizador.obtener_top_10_cursos()
+                for fila in datos:
+                    print(fila)
 
             case 5:
                 print("------CURSO CON MAYOR REPROBACION------")
-                print("[Pendiente de implementar]")
+                datos = analizador.obtener_mayor_reprobacion()
+                for fila in datos:
+                    print(fila)
 
             case 6:
                 print("Gracias por usar el programa, saliendo...")
