@@ -1,69 +1,59 @@
-# Importamos 'math' (librería estándar de Python) únicamente para math.sqrt() (raíz cuadrada)
 import math
 
 
 class AnalizadorAcademico:
-    # Constructor: recibe las listas ya cargadas desde SistemaAcademico
+    # Guarda los datos cargados para hacer los cálculos
     def __init__(self, estudiantes, cursos, notas):
         self.estudiantes = estudiantes
         self.cursos = cursos
         self.notas = notas
 
-    # --- MÉTODOS AUXILIARES DE CÁLCULO (uso interno de la clase) ---
-
+    # Suma todo y divide entre cuántos datos hay
     def _calcular_promedio(self, valores):
-        # Si no hay notas (lista vacía), devolvemos 0.0 para evitar división entre cero
         if len(valores) == 0:
             return 0.0
-        # 'sum(valores)' suma todos los números y '/' divide entre la cantidad de elementos
         return sum(valores) / len(valores)
 
+    # Ordena los valores y busca el número del centro
     def _calcular_mediana(self, valores):
         n = len(valores)
         if n == 0:
             return 0.0
 
-        # 'sorted(valores)' crea una nueva lista ordenada de menor a mayor sin dañar la original
         ordenados = sorted(valores)
-        mitad = n // 2  # '//' es división entera (sin decimales)
+        mitad = n // 2  # División entera
 
-        # Si la cantidad es impar (ej. 5 elementos -> índices 0,1,2,3,4), el centro es ordenados[2]
         if n % 2 != 0:
             return ordenados[mitad]
-
-        # Si es par (ej. 4 elementos -> índices 0,1,2,3), es el promedio de los dos centrales
         return (ordenados[mitad - 1] + ordenados[mitad]) / 2.0
 
+    # Mide qué tan separadas están las notas respecto al promedio
     def _calcular_desviacion_estandar(self, valores):
         n = len(valores)
-        # Con 0 o 1 dato, la desviación estándar es 0.0
         if n <= 1:
             return 0.0
 
         promedio = self._calcular_promedio(valores)
-        # Sumamos (cada_nota - promedio)^2 para cada nota usando un ciclo for
         suma_cuadrados = 0.0
         for nota in valores:
             diferencia = nota - promedio
             suma_cuadrados += diferencia * diferencia
 
-        # Desviación estándar poblacional: raiz cuadrada de (suma_cuadrados / n)
         return math.sqrt(suma_cuadrados / n)
-    # --- REPORTE 1: ESTADÍSTICAS GENERALES POR CURSO ---
+
+    # Reporte 1: estadísticas por cada curso
     def obtener_estadisticas_cursos(self):
         resultados = []
 
-        # Recorremos cada curso registrado en self.cursos
         for curso in self.cursos:
             codigo_curso = curso["codigo"]
             notas_curso = []
 
-            # Buscamos todas las notas que correspondan a este curso
-            for registro_nota in self.notas:
-                if registro_nota["codigo_curso"] == codigo_curso:
-                    notas_curso.append(registro_nota["nota"])
+            # Junta las notas que pertenecen a este curso
+            for reg in self.notas:
+                if reg["codigo_curso"] == codigo_curso:
+                    notas_curso.append(reg["nota"])
 
-            # Si hay notas, calculamos métricas; si no, dejamos valores en 0
             if len(notas_curso) > 0:
                 nota_max = max(notas_curso)
                 nota_min = min(notas_curso)
@@ -90,11 +80,11 @@ class AnalizadorAcademico:
 
         return resultados
 
-    # --- REPORTE 2: RENDIMIENTO POR ESTUDIANTE ---
+    # Reporte 2: promedio, aprobados, reprobados y créditos por estudiante
     def obtener_rendimiento_estudiantes(self):
         resultados = []
 
-        # Creamos un diccionario rápido para buscar créditos de un curso por su código
+        # Relaciona código de curso -> créditos para sumar rápido
         creditos_por_curso = {}
         for curso in self.cursos:
             creditos_por_curso[curso["codigo"]] = curso["creditos"]
@@ -106,16 +96,14 @@ class AnalizadorAcademico:
             reprobados = 0
             creditos_acumulados = 0
 
-            # Recorremos todas las notas buscando las de este carnet
             for reg in self.notas:
                 if reg["carnet"] == carnet:
                     calificacion = reg["nota"]
                     notas_est.append(calificacion)
 
-                    # Condicional que pide el enunciado: >= 61 aprueba, < 61 reprueba
+                    # Aprueba con 61 o más; reprueba con menos de 61
                     if calificacion >= 61:
                         aprobados += 1
-                        # Sumamos créditos del curso si existe en nuestro diccionario de cursos
                         cod_cur = reg["codigo_curso"]
                         if cod_cur in creditos_por_curso:
                             creditos_acumulados += creditos_por_curso[cod_cur]
@@ -136,19 +124,17 @@ class AnalizadorAcademico:
 
         return resultados
 
-    # --- REPORTE 3: TOP 10 CURSOS CON MAYOR CANTIDAD DE ESTUDIANTES ---
+    # Reporte 3: top 10 cursos contando cada estudiante una sola vez
     def obtener_top_10_cursos(self):
         lista_cursos = []
 
         for curso in self.cursos:
             codigo_curso = curso["codigo"]
-            # Usamos una lista auxiliar para guardar carnets únicos sin repetir
             carnets_unicos = []
 
             for reg in self.notas:
                 if reg["codigo_curso"] == codigo_curso:
                     carnet = reg["carnet"]
-                    # 'not in' verifica que ese carnet aún no esté contado en este curso
                     if carnet not in carnets_unicos:
                         carnets_unicos.append(carnet)
 
@@ -158,29 +144,24 @@ class AnalizadorAcademico:
                 "cantidad_estudiantes": len(carnets_unicos)
             })
 
-        # Ordenamos de mayor a menor cantidad usando 'key' y 'reverse=True'
-        # 'lambda item: item["cantidad_estudiantes"]' indica por qué campo ordenar cada diccionario
+        # Ordena de mayor a menor según cantidad_estudiantes
         lista_cursos.sort(key=lambda item: item["cantidad_estudiantes"], reverse=True)
-
-        # Cortamos los primeros 10 elementos con [:10] (si hay menos de 10, devuelve todos)
         top_10 = lista_cursos[:10]
 
-        # Agregamos la posición (1, 2, 3...)
         resultado_con_posicion = []
         posicion = 1
         for item in top_10:
-            item_con_pos = {
+            resultado_con_posicion.append({
                 "posicion": posicion,
                 "codigo": item["codigo"],
                 "nombre": item["nombre"],
                 "cantidad_estudiantes": item["cantidad_estudiantes"]
-            }
-            resultado_con_posicion.append(item_con_pos)
+            })
             posicion += 1
 
         return resultado_con_posicion
 
-    # --- REPORTE 4: CURSOS CON MAYOR ÍNDICE DE REPROBACIÓN ---
+    # Reporte 4: cursos ordenados de mayor a menor porcentaje de reprobación
     def obtener_mayor_reprobacion(self):
         resultados = []
 
@@ -198,7 +179,6 @@ class AnalizadorAcademico:
                     else:
                         reprobados += 1
 
-            # Evitamos división entre cero si un curso no tiene notas registradas
             if total_registros > 0:
                 porcentaje_reprobacion = (reprobados / total_registros) * 100
             else:
@@ -213,6 +193,5 @@ class AnalizadorAcademico:
                 "porcentaje_reprobacion": round(porcentaje_reprobacion, 2)
             })
 
-        # Ordenamos de mayor a menor porcentaje de reprobación
         resultados.sort(key=lambda item: item["porcentaje_reprobacion"], reverse=True)
         return resultados
