@@ -6,3 +6,8 @@ class ErrorFormatoArchivo(Exception):
 # Error propio cuando falta un dato o un número está mal escrito
 class ErrorDatosFaltantes(Exception):
     pass
+
+
+# Error propio cuando el dato está completo pero su valor no tiene sentido (ej. nota de 150)
+class ErrorDatoInvalido(Exception):
+    pass

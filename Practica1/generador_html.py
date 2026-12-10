@@ -2,10 +2,27 @@ import os
 
 
 class GeneradorHTML:
-    # Crea la carpeta "Reportes" si todavía no existe
+    # Crea la carpeta "Reportes" junto a los .py (así no depende de dónde se ejecute)
     def __init__(self, carpeta_salida="Reportes"):
-        self.carpeta_salida = carpeta_salida
+        base = os.path.dirname(os.path.abspath(__file__))
+        self.carpeta_salida = os.path.join(base, carpeta_salida)
         os.makedirs(self.carpeta_salida, exist_ok=True)
+
+    # Cambia los caracteres especiales para que no rompan el HTML
+    def _escapar(self, valor):
+        texto = str(valor)
+        texto = texto.replace("&", "&amp;")  # el & va primero
+        texto = texto.replace("<", "&lt;")
+        texto = texto.replace(">", "&gt;")
+        texto = texto.replace('"', "&quot;")
+        return texto
+
+    # Arma una fila <tr> con una celda <td> por cada valor
+    def _construir_fila(self, valores):
+        celdas = ""
+        for valor in valores:
+            celdas += f"<td>{self._escapar(valor)}</td>"
+        return f"<tr>{celdas}</tr>\n"
 
     # Arma la estructura básica de la página HTML con su tabla
     def _construir_documento_html(self, titulo, encabezados, filas_html):
@@ -55,18 +72,11 @@ class GeneradorHTML:
         ]
         filas = ""
         for item in datos:
-            filas += (
-                f"<tr>"
-                f"<td>{item['codigo']}</td>"
-                f"<td>{item['nombre']}</td>"
-                f"<td>{item['cantidad_estudiantes']}</td>"
-                f"<td>{item['promedio']}</td>"
-                f"<td>{item['maxima']}</td>"
-                f"<td>{item['minima']}</td>"
-                f"<td>{item['desviacion_estandar']}</td>"
-                f"<td>{item['mediana']}</td>"
-                f"</tr>"
-            )
+            filas += self._construir_fila([
+                item["codigo"], item["nombre"], item["cantidad_estudiantes"],
+                item["promedio"], item["maxima"], item["minima"],
+                item["desviacion_estandar"], item["mediana"]
+            ])
         html = self._construir_documento_html(
             "Reporte 1: Estadísticas Generales por Curso", encabezados, filas
         )
@@ -79,16 +89,10 @@ class GeneradorHTML:
         ]
         filas = ""
         for item in datos:
-            filas += (
-                f"<tr>"
-                f"<td>{item['nombre_completo']}</td>"
-                f"<td>{item['carnet']}</td>"
-                f"<td>{item['promedio']}</td>"
-                f"<td>{item['aprobados']}</td>"
-                f"<td>{item['reprobados']}</td>"
-                f"<td>{item['creditos_acumulados']}</td>"
-                f"</tr>"
-            )
+            filas += self._construir_fila([
+                item["nombre_completo"], item["carnet"], item["promedio"],
+                item["aprobados"], item["reprobados"], item["creditos_acumulados"]
+            ])
         html = self._construir_documento_html(
             "Reporte 2: Rendimiento por Estudiante", encabezados, filas
         )
@@ -98,14 +102,9 @@ class GeneradorHTML:
         encabezados = ["Posición", "Código", "Curso", "Estudiantes Registrados"]
         filas = ""
         for item in datos:
-            filas += (
-                f"<tr>"
-                f"<td>{item['posicion']}</td>"
-                f"<td>{item['codigo']}</td>"
-                f"<td>{item['nombre']}</td>"
-                f"<td>{item['cantidad_estudiantes']}</td>"
-                f"</tr>"
-            )
+            filas += self._construir_fila([
+                item["posicion"], item["codigo"], item["nombre"], item["cantidad_estudiantes"]
+            ])
         html = self._construir_documento_html(
             "Reporte 3: Top 10 Cursos con Mayor Cantidad de Estudiantes", encabezados, filas
         )
@@ -118,16 +117,10 @@ class GeneradorHTML:
         ]
         filas = ""
         for item in datos:
-            filas += (
-                f"<tr>"
-                f"<td>{item['codigo']}</td>"
-                f"<td>{item['nombre']}</td>"
-                f"<td>{item['total_estudiantes']}</td>"
-                f"<td>{item['aprobados']}</td>"
-                f"<td>{item['reprobados']}</td>"
-                f"<td>{item['porcentaje_reprobacion']}%</td>"
-                f"</tr>"
-            )
+            filas += self._construir_fila([
+                item["codigo"], item["nombre"], item["total_estudiantes"],
+                item["aprobados"], item["reprobados"], f"{item['porcentaje_reprobacion']}%"
+            ])
         html = self._construir_documento_html(
             "Reporte 4: Cursos con Mayor Índice de Reprobación", encabezados, filas
         )

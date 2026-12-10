@@ -1,5 +1,8 @@
 import math
 
+NOTA_APROBACION = 61   # nota mínima para aprobar (si cambia, se cambia solo aquí)
+TOP_N = 10             # cuántos cursos salen en el Top
+
 
 class AnalizadorAcademico:
     # Guarda los datos cargados para hacer los cálculos
@@ -27,7 +30,7 @@ class AnalizadorAcademico:
             return ordenados[mitad]
         return (ordenados[mitad - 1] + ordenados[mitad]) / 2.0
 
-    # Mide qué tan separadas están las notas respecto al promedio
+    # Mide qué tan separadas están las notas respecto al promedio (poblacional: divide entre n)
     def _calcular_desviacion_estandar(self, valores):
         n = len(valores)
         if n <= 1:
@@ -40,6 +43,17 @@ class AnalizadorAcademico:
             suma_cuadrados += diferencia * diferencia
 
         return math.sqrt(suma_cuadrados / n)
+
+    # Cuenta los estudiantes distintos con nota en un curso (cada carnet una sola vez)
+    def _contar_estudiantes_unicos(self, codigo_curso):
+        carnets_unicos = []
+
+        for reg in self.notas:
+            if reg["codigo_curso"] == codigo_curso:
+                if reg["carnet"] not in carnets_unicos:
+                    carnets_unicos.append(reg["carnet"])
+
+        return len(carnets_unicos)
 
     # Reporte 1: estadísticas por cada curso
     def obtener_estadisticas_cursos(self):
@@ -70,7 +84,8 @@ class AnalizadorAcademico:
             resultados.append({
                 "codigo": codigo_curso,
                 "nombre": curso["nombre"],
-                "cantidad_estudiantes": len(notas_curso),
+                # Estudiantes distintos; las estadísticas usan todas las notas
+                "cantidad_estudiantes": self._contar_estudiantes_unicos(codigo_curso),
                 "promedio": round(promedio, 2),
                 "maxima": nota_max,
                 "minima": nota_min,
@@ -95,18 +110,20 @@ class AnalizadorAcademico:
             aprobados = 0
             reprobados = 0
             creditos_acumulados = 0
+            cursos_aprobados = []  # para no sumar dos veces los créditos del mismo curso
 
             for reg in self.notas:
                 if reg["carnet"] == carnet:
                     calificacion = reg["nota"]
                     notas_est.append(calificacion)
 
-                    # Aprueba con 61 o más; reprueba con menos de 61
-                    if calificacion >= 61:
+                    # Aprueba con NOTA_APROBACION o más; reprueba con menos
+                    if calificacion >= NOTA_APROBACION:
                         aprobados += 1
                         cod_cur = reg["codigo_curso"]
-                        if cod_cur in creditos_por_curso:
+                        if cod_cur in creditos_por_curso and cod_cur not in cursos_aprobados:
                             creditos_acumulados += creditos_por_curso[cod_cur]
+                            cursos_aprobados.append(cod_cur)
                     else:
                         reprobados += 1
 
@@ -124,33 +141,28 @@ class AnalizadorAcademico:
 
         return resultados
 
-    # Reporte 3: top 10 cursos contando cada estudiante una sola vez
+    # Reporte 3: top de cursos contando cada estudiante una sola vez
     def obtener_top_10_cursos(self):
         lista_cursos = []
 
         for curso in self.cursos:
-            codigo_curso = curso["codigo"]
-            carnets_unicos = []
+            cantidad = self._contar_estudiantes_unicos(curso["codigo"])
 
-            for reg in self.notas:
-                if reg["codigo_curso"] == codigo_curso:
-                    carnet = reg["carnet"]
-                    if carnet not in carnets_unicos:
-                        carnets_unicos.append(carnet)
+            # Solo entran cursos con al menos un estudiante
+            if cantidad > 0:
+                lista_cursos.append({
+                    "codigo": curso["codigo"],
+                    "nombre": curso["nombre"],
+                    "cantidad_estudiantes": cantidad
+                })
 
-            lista_cursos.append({
-                "codigo": codigo_curso,
-                "nombre": curso["nombre"],
-                "cantidad_estudiantes": len(carnets_unicos)
-            })
-
-        # Ordena de mayor a menor según cantidad_estudiantes
+        # Ordena de mayor a menor según cantidad_estudiantes y corta en TOP_N
         lista_cursos.sort(key=lambda item: item["cantidad_estudiantes"], reverse=True)
-        top_10 = lista_cursos[:10]
+        top = lista_cursos[:TOP_N]
 
         resultado_con_posicion = []
         posicion = 1
-        for item in top_10:
+        for item in top:
             resultado_con_posicion.append({
                 "posicion": posicion,
                 "codigo": item["codigo"],
@@ -162,6 +174,7 @@ class AnalizadorAcademico:
         return resultado_con_posicion
 
     # Reporte 4: cursos ordenados de mayor a menor porcentaje de reprobación
+    # (el total cuenta registros de nota, así aprobados + reprobados = total)
     def obtener_mayor_reprobacion(self):
         resultados = []
 
@@ -174,7 +187,7 @@ class AnalizadorAcademico:
             for reg in self.notas:
                 if reg["codigo_curso"] == codigo_curso:
                     total_registros += 1
-                    if reg["nota"] >= 61:
+                    if reg["nota"] >= NOTA_APROBACION:
                         aprobados += 1
                     else:
                         reprobados += 1
